@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AMME — Workload & Development Platform</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --canvas:          #ffffff;
+      --canvas-parchment:#f5f5f7;
+      --surface-pearl:   #fafafc;
+      --surface-card:    #ffffff;
+      --surface-hover:   #f5f5f7;
+      --ink:             #1d1d1f;
+      --ink-muted:       #7a7a7a;
+      --ink-subtle:      #a1a1a6;
+      --blue:            #0066cc;
+      --blue-hover:      #0071e3;
+      --blue-dim:        rgba(0,102,204,0.08);
+      --blue-light:      rgba(0,102,204,0.04);
+      --teal:            #00a67e;
+      --teal-dim:        rgba(0,166,126,0.08);
+      --amber:           #b86800;
+      --amber-dim:       rgba(184,104,0,0.08);
+      --coral:           #c02929;
+      --coral-dim:       rgba(192,41,41,0.08);
+      --green:           #248a3d;
+      --green-dim:       rgba(36,138,61,0.1);
+      --purple:          #6b3fa0;
+      --purple-dim:      rgba(107,63,160,0.08);
+      --hairline:        #e0e0e0;
+      --divider:         #f0f0f0;
+      --border-card:     rgba(0,0,0,0.08);
+      --shadow-card:     0 1px 3px rgba(0,0,0,0.04), 0 1px 2px rgba(0,0,0,0.06);
+      --radius-sm:       8px;
+      --radius-md:       12px;
+      --radius-lg:       18px;
+      --radius-pill:     9999px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, sans-serif; background: var(--canvas-parchment); color: var(--ink); font-size: 15px; -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+    button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+    input, textarea, select { font-family: inherit; color: inherit; background: none; border: none; outline: none; }
+    a { color: var(--blue); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    ::selection { background: var(--blue-dim); }
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: var(--ink-subtle); border-radius: 3px; }
+
+    #login-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100vh; gap: 0; background: var(--canvas-parchment); position: relative; overflow: hidden; }
+    #login-screen::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(0,102,204,0.04) 0%, transparent 70%); pointer-events: none; }
+    .login-grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px); background-size: 48px 48px; mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black, transparent); }
+    .login-card { position: relative; z-index: 1; background: var(--canvas); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 48px 52px; width: 400px; text-align: center; box-shadow: var(--shadow-card); }
+    .login-logo { width: 52px; height: 52px; border-radius: var(--radius-md); background: var(--blue); display: flex; align-items: center; justify-content: center; margin: 0 auto 24px; font-size: 22px; font-weight: 600; color: #fff; letter-spacing: -0.03em; }
+    .login-title { font-size: 24px; font-weight: 600; color: var(--ink); margin-bottom: 6px; letter-spacing: -0.02em; }
+    .login-sub { font-size: 14px; color: var(--ink-muted); margin-bottom: 36px; line-height: 1.5; }
+    .btn-google { width: 100%; padding: 12px 20px; background: var(--surface-pearl); border: 1px solid var(--border-card); border-radius: var(--radius-pill); display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 14px; font-weight: 500; color: var(--ink); transition: all 0.15s; }
+    .btn-google:hover { background: var(--surface-hover); border-color: var(--hairline); }
+    .btn-google:active { transform: scale(0.97); }
+    .btn-google svg { width: 18px; height: 18px; flex-shrink: 0; }
+    .login-note { font-size: 12px; color: var(--ink-subtle); margin-top: 20px; }
+
+    #app { display: none; flex-direction: column; height: 100vh; }
+
+    .ut-watermark { position: fixed; bottom: 60px; right: 40px; z-index: 0; opacity: 0.06; pointer-events: none; user-select: none; width: 200px; height: auto; }
+    .ut-watermark svg { width: 100%; height: auto; }
+    .topnav { height: 48px; flex-shrink: 0; background: rgba(255,255,255,0.88); backdrop-filter: saturate(180%) blur(20px); -webkit-backdrop-filter: saturate(180%) blur(20px); border-bottom: 1px solid var(--hairline); display: flex; align-items: center; gap: 0; padding: 0 20px; }
+    .nav-brand { display: flex; align-items: center; gap: 10px; margin-right: 24px; }
+    .nav-logo { width: 26px; height: 26px; border-radius: 6px; background: var(--blue); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: #fff; letter-spacing: -0.5px; flex-shrink: 0; }
+    .nav-name { font-size: 12px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; line-height: 1.2; }
+    .nav-name-small { font-size: 10px; font-weight: 400; color: var(--ink-muted); letter-spacing: 0; display: block; }
+    .nav-tabs { display: flex; gap: 2px; flex: 1; }
+    .nav-tab { padding: 5px 12px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; color: var(--ink-muted); transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+    .nav-tab:hover { background: var(--surface-hover); color: var(--ink); }
+    .nav-tab.active { background: var(--surface-hover); color: var(--ink); font-weight: 600; }
+    .nav-tab svg { width: 14px; height: 14px; stroke-width: 1.8; }
+    .nav-right { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+    .nav-badge { font-size: 11px; font-weight: 500; letter-spacing: -0.01em; color: var(--teal); background: var(--teal-dim); padding: 3px 8px; border-radius: var(--radius-pill); }
+    .nav-badge.offline { color: var(--amber); background: var(--amber-dim); }
+    .avatar { width: 28px; height: 28px; border-radius: 50%; background: var(--blue-dim); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; color: var(--blue); cursor: pointer; border: 1px solid var(--border-card); overflow: hidden; transition: all 0.15s; }
+    .avatar:hover { background: rgba(0,102,204,0.15); }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+    .main { flex: 1; overflow: hidden; display: flex; flex-direction: column; }
+    #view-canvas { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+    .canvas-toolbar { padding: 12px 24px; display: flex; align-items: center; gap: 10px; background: var(--canvas); border-bottom: 1px solid var(--hairline); flex-shrink: 0; }
+    .canvas-title { font-size: 15px; font-weight: 600; color: var(--ink); flex: 1; letter-spacing: -0.01em; }
+    .btn-sm { padding: 6px 14px; border-radius: var(--radius-pill); font-size: 13px; font-weight: 500; border: 1px solid var(--border-card); background: var(--surface-pearl); color: var(--ink); transition: all 0.15s; display: flex; align-items: center; gap: 5px; }
+    .btn-sm:hover { background: var(--surface-hover); border-color: var(--hairline); }
+    .btn-sm:active { transform: scale(0.96); }
+    .btn-sm.primary { background: var(--blue); border-color: var(--blue); color: #fff; font-weight: 500; }
+    .btn-sm.primary:hover { background: var(--blue-hover); }
+    .btn-sm svg { width: 13px; height: 13px; stroke-width: 2; }
+    .canvas-grid-wrap { flex: 1; overflow: auto; padding: 20px; }
+    .canvas-grid { display: grid; grid-template-columns: 130px repeat(3, 1fr); grid-template-rows: 36px repeat(3, 1fr); gap: 10px; min-width: 840px; min-height: 560px; height: 100%; }
+    .col-header { display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; letter-spacing: 0.03em; text-transform: uppercase; border-radius: var(--radius-sm); color: var(--ink-muted); background: var(--canvas); }
+    .row-label { display: flex; flex-direction: column; align-items: flex-end; justify-content: center; padding-right: 10px; gap: 6px; }
+    .row-label-icon { width: 40px; height: 40px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 22px; align-self: flex-end; }
+    .row-label-text { font-size: 9px; font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-subtle); text-align: right; line-height: 1.3; }
+    .cell { background: var(--canvas); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 10px; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; transition: border-color 0.15s, box-shadow 0.15s; position: relative; box-shadow: var(--shadow-card); }
+    .cell:hover { border-color: var(--hairline); }
+    .cell.drag-over { border-color: var(--blue); background: var(--blue-light); }
+    .kanban-card { background: var(--surface-pearl); border: 1px solid var(--border-card); border-radius: var(--radius-md); padding: 10px 12px; cursor: pointer; transition: all 0.15s; position: relative; display: flex; flex-direction: column; gap: 4px; }
+    .kanban-card:hover { background: var(--canvas); border-color: var(--hairline); box-shadow: 0 1px 6px rgba(0,0,0,0.06); }
+    .kanban-card.dragging { opacity: 0.4; }
+    .card-top { display: flex; align-items: flex-start; gap: 8px; }
+    .card-status-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; margin-top: 5px; }
+    .card-title-text { font-size: 13px; font-weight: 500; color: var(--ink); line-height: 1.4; flex: 1; }
+    .card-body-text { font-size: 12px; color: var(--ink-muted); line-height: 1.5; }
+    .card-footer { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+    .card-owner { font-size: 10px; font-weight: 500; color: var(--ink-muted); background: var(--divider); border-radius: 4px; padding: 2px 6px; }
+    .card-date { font-size: 10px; color: var(--ink-subtle); font-feature-settings: "tnum"; margin-left: auto; }
+    .status-dot-todo     { background: var(--ink-subtle); }
+    .status-dot-progress { background: var(--amber); }
+    .status-dot-done     { background: var(--green); }
+    .status-dot-blocked  { background: var(--coral); }
+    .add-card-btn { padding: 6px; border-radius: var(--radius-sm); font-size: 11px; color: var(--ink-subtle); border: 1px dashed var(--hairline); display: flex; align-items: center; justify-content: center; gap: 4px; transition: all 0.12s; }
+    .add-card-btn:hover { color: var(--blue); border-color: var(--blue); background: var(--blue-light); }
+    .add-card-btn svg { width: 12px; height: 12px; }
+
+    #view-roadmap { flex: 1; overflow: auto; padding: 24px; display: none; }
+    .roadmap-header { margin-bottom: 24px; }
+    .roadmap-title { font-size: 22px; font-weight: 600; color: var(--ink); letter-spacing: -0.02em; }
+    .roadmap-sub { font-size: 14px; color: var(--ink-muted); margin-top: 4px; }
+    .roadmap-domain { margin-bottom: 32px; }
+    .domain-label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px solid var(--hairline); display: flex; align-items: center; gap: 6px; color: var(--ink-muted); }
+    .domain-dot { width: 8px; height: 8px; border-radius: 50%; }
+    .timeline-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+    .timeline-label { width: 90px; font-size: 11px; color: var(--ink-subtle); text-align: right; text-transform: uppercase; letter-spacing: 0.03em; flex-shrink: 0; }
+    .timeline-track { flex: 1; height: 28px; background: var(--divider); border-radius: 8px; border: 1px solid var(--border-card); position: relative; overflow: hidden; }
+    .timeline-bar { position: absolute; top: 3px; height: 22px; border-radius: 5px; display: flex; align-items: center; padding: 0 8px; font-size: 11px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; transition: filter 0.12s; }
+    .timeline-bar:hover { filter: brightness(0.95); }
+    .bar-blue   { background: rgba(0,102,204,0.1); color: var(--blue); border: 1px solid rgba(0,102,204,0.2); }
+    .bar-teal   { background: rgba(0,166,126,0.1); color: var(--teal); border: 1px solid rgba(0,166,126,0.2); }
+    .bar-purple { background: rgba(107,63,160,0.1); color: var(--purple); border: 1px solid rgba(107,63,160,0.2); }
+
+    #view-meeting { flex: 1; overflow: auto; padding: 24px; display: none; }
+    .meeting-header { margin-bottom: 24px; display: flex; align-items: flex-start; gap: 16px; }
+    .meeting-info { flex: 1; }
+    .meeting-title-input { font-size: 22px; font-weight: 600; color: var(--ink); width: 100%; background: transparent; border-bottom: 1px solid transparent; padding-bottom: 4px; transition: border-color 0.15s; letter-spacing: -0.02em; }
+    .meeting-title-input:focus { border-color: var(--blue); }
+    .meeting-date { font-size: 12px; color: var(--ink-subtle); margin-top: 4px; font-feature-settings: "tnum"; }
+    .meeting-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .meeting-section { background: var(--canvas); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow-card); }
+    .meeting-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 12px; display: flex; align-items: center; gap: 6px; }
+    .meeting-section-title svg { width: 13px; height: 13px; }
+    .action-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--divider); }
+    .action-item:last-child { border-bottom: none; }
+    .action-check { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--border-card); flex-shrink: 0; margin-top: 1px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: all 0.12s; }
+    .action-check.done { background: var(--green); border-color: var(--green); }
+    .action-check.done::after { content: '✓'; font-size: 10px; color: #fff; font-weight: 700; }
+    .action-text { font-size: 13px; color: var(--ink); flex: 1; line-height: 1.5; }
+    .action-owner { font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+    .notes-area { width: 100%; min-height: 120px; resize: vertical; background: var(--surface-pearl); border: 1px solid var(--border-card); border-radius: var(--radius-sm); padding: 10px 12px; font-size: 13px; color: var(--ink); line-height: 1.6; }
+    .notes-area:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+    .btn-export { padding: 7px 16px; border-radius: var(--radius-pill); background: var(--blue-dim); border: 1px solid rgba(0,102,204,0.2); color: var(--blue); font-size: 13px; font-weight: 500; display: flex; align-items: center; gap: 6px; transition: all 0.15s; }
+    .btn-export:hover { background: rgba(0,102,204,0.15); }
+    .btn-export:active { transform: scale(0.96); }
+    .btn-export svg { width: 14px; height: 14px; stroke-width: 1.8; }
+
+    .modal-bg { display: none; position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,0.3); backdrop-filter: blur(8px); align-items: center; justify-content: center; }
+    .modal-bg.open { display: flex; }
+    .modal { background: var(--canvas); border: 1px solid var(--border-card); border-radius: var(--radius-lg); padding: 28px 32px; width: 480px; max-width: 94vw; box-shadow: 0 8px 40px rgba(0,0,0,0.12); animation: modalIn 0.2s ease; }
+    @keyframes modalIn { from { opacity:0; transform: translateY(6px) scale(0.98); } }
+    .modal-title { font-size: 17px; font-weight: 600; color: var(--ink); margin-bottom: 20px; letter-spacing: -0.01em; }
+    .form-group { margin-bottom: 14px; }
+    .form-label { font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-muted); margin-bottom: 5px; display: block; }
+    .form-input { width: 100%; padding: 9px 12px; background: var(--surface-pearl); border: 1px solid var(--border-card); border-radius: var(--radius-sm); font-size: 14px; color: var(--ink); transition: border-color 0.12s; }
+    .form-input:focus { outline: none; border-color: var(--blue); box-shadow: 0 0 0 3px var(--blue-dim); }
+    .form-textarea { min-height: 80px; resize: vertical; }
+    .form-select { appearance: none; cursor: pointer; }
+    .status-row { display: flex; gap: 6px; }
+    .status-opt { flex: 1; padding: 7px; border-radius: var(--radius-pill); border: 1.5px solid var(--border-card); font-size: 11px; font-weight: 500; text-align: center; cursor: pointer; transition: all 0.12s; }
+    .status-opt:hover { background: var(--surface-hover); }
+    .status-opt.sel { border-width: 1.5px; }
+    .status-opt.sel.todo     { border-color: var(--ink-subtle); background: var(--divider); color: var(--ink); }
+    .status-opt.sel.progress { border-color: var(--amber); background: var(--amber-dim); color: var(--amber); }
+    .status-opt.sel.done     { border-color: var(--green); background: var(--green-dim); color: var(--green); }
+    .status-opt.sel.blocked  { border-color: var(--coral); background: var(--coral-dim); color: var(--coral); }
+    .modal-actions { display: flex; gap: 8px; margin-top: 20px; justify-content: flex-end; }
+    .btn-cancel { padding: 8px 18px; border-radius: var(--radius-pill); background: var(--surface-pearl); border: 1px solid var(--border-card); font-size: 13px; color: var(--ink-muted); transition: all 0.12s; }
+    .btn-cancel:hover { background: var(--surface-hover); }
+    .btn-cancel:active { transform: scale(0.96); }
+    .btn-save { padding: 8px 18px; border-radius: var(--radius-pill); background: var(--blue); border: 1px solid var(--blue); font-size: 13px; color: #fff; font-weight: 500; transition: all 0.12s; }
+    .btn-save:hover { background: var(--blue-hover); }
+    .btn-save:active { transform: scale(0.96); }
+    .btn-delete { padding: 8px 14px; border-radius: var(--radius-pill); background: var(--coral-dim); border: 1px solid rgba(192,41,41,0.2); font-size: 13px; color: var(--coral); transition: all 0.12s; margin-right: auto; }
+    .btn-delete:hover { background: rgba(192,41,41,0.15); }
+    .btn-delete:active { transform: scale(0.96); }
+
+    .app-footer { flex-shrink: 0; padding: 8px 20px; text-align: center; font-size: 11px; color: var(--ink-subtle); border-top: 1px solid var(--hairline); background: var(--canvas); letter-spacing: 0.02em; }
+    .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 200; background: var(--canvas); border: 1px solid var(--border-card); border-radius: var(--radius-pill); padding: 10px 20px; font-size: 13px; color: var(--ink); display: flex; align-items: center; gap: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.1); animation: toastIn 0.25s ease; pointer-events: none; }
+    @keyframes toastIn { from { opacity:0; transform: translateX(-50%) translateY(10px); } }
+    .toast-dot { width: 7px; height: 7px; border-radius: 50%; flex-shrink: 0; }
+    .loading-pulse { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--blue); animation: pulse 1.2s ease-in-out infinite; }
+    @keyframes pulse { 0%,100%{opacity:0.3} 50%{opacity:1} }
+    .empty-cell { display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--ink-subtle); font-size: 11px; gap: 4px; min-height: 60px; }
+  </style>
+</head>
+<body>
+
+<!-- ── LOGIN ────────────────────────────────────────────────── -->
+<div id="login-screen">
+  <div class="login-grid"></div>
+  <div class="login-card">
+    <div class="login-logo">AM</div>
+    <div class="login-title">AMME Platform</div>
+    <div class="login-sub">Asset Management & Maintenance Engineering<br>University of Twente</div>
+    <button class="btn-google" id="btn-login">
+      <svg viewBox="0 0 21 21" fill="none"><rect x="1" y="1" width="19" height="19" rx="3" fill="#f25022"/><rect x="1" y="1" width="9" height="9" fill="#80b900"/><rect x="11" y="1" width="9" height="9" fill="#00a4ef"/><rect x="1" y="11" width="9" height="9" fill="#ffb901"/><rect x="11" y="11" width="9" height="9" fill="#00a4ef"/></svg>
+      Continue with University of Twente (Microsoft)
+    </button>
+    <div class="login-note">Sign in with your UT Microsoft 365 account</div>
+  </div>
+</div>
+
+<!-- ── APP ──────────────────────────────────────────────────── -->
+<div id="app">
+
+  <!-- top nav -->
+  <nav class="topnav">
+    <div class="nav-brand">
+      <div class="nav-logo">AM</div>
+      <span class="nav-name">Asset Management &amp; Maintenance Engineering <span class="nav-name-small">AMME</span></span>
+    </div>
+    <div class="nav-tabs">
+      <button class="nav-tab active" id="tab-canvas" onclick="switchView('canvas')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Workload Canvas
+      </button>
+      <button class="nav-tab" id="tab-roadmap" onclick="switchView('roadmap')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 8h14M1 4h8M1 12h11"/></svg>
+        Roadmap
+      </button>
+      <button class="nav-tab" id="tab-meeting" onclick="switchView('meeting')">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2" width="14" height="12" rx="2"/><path d="M5 2V1M11 2V1M1 6h14"/></svg>
+        Meeting Mode
+      </button>
+    </div>
+    <div class="nav-right">
+      <span class="nav-badge" id="sync-badge">● LIVE</span>
+      <div class="avatar" id="user-avatar" title="Sign out" onclick="handleSignOut()"></div>
+    </div>
+  </nav>
+
+  <div class="ut-watermark">
+    <svg viewBox="0 0 400 120" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="400" height="120" fill="none"/>
+      <text x="0" y="70" font-family="Inter, system-ui, sans-serif" font-size="52" font-weight="700" fill="var(--ink)">University</text>
+      <text x="0" y="110" font-family="Inter, system-ui, sans-serif" font-size="40" font-weight="300" fill="var(--ink)" letter-spacing="4">of Twente</text>
+    </svg>
+  </div>
+  <!-- main -->
+  <div class="main">
+
+    <!-- CANVAS VIEW -->
+    <div id="view-canvas">
+      <div class="canvas-toolbar">
+        <span class="canvas-title">Workload & Development Canvas</span>
+        <button class="btn-sm" onclick="exportJSON()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v8M4 6l3 3 3-3M2 11h10"/></svg>
+          Export
+        </button>
+        <button class="btn-sm primary" onclick="openAddCard()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v12M1 7h12"/></svg>
+          Add card
+        </button>
+      </div>
+      <div class="canvas-grid-wrap">
+        <div class="canvas-grid" id="canvas-grid">
+
+          <!-- top-left corner -->
+          <div></div>
+          <!-- column headers -->
+          <div class="col-header col-1">Collaborating in Practice</div>
+          <div class="col-header col-2">Academic Support & Workload</div>
+          <div class="col-header col-3">Strategic Pathways & Growth</div>
+
+          <!-- ROW: Building Blocks -->
+          <div class="row-label">
+            <div class="row-label-icon blocks">🧱</div>
+            <div class="row-label-text">Building<br>Blocks</div>
+          </div>
+          <div class="cell" id="cell-collaborating-blocks"   data-domain="collaborating"  data-layer="blocks"  ondragover="dragOver(event)" ondrop="drop(event)"></div>
+          <div class="cell" id="cell-academic-blocks"        data-domain="academic"       data-layer="blocks"  ondragover="dragOver(event)" ondrop="drop(event)"></div>
+          <div class="cell" id="cell-strategic-blocks"       data-domain="strategic"      data-layer="blocks"  ondragover="dragOver(event)" ondrop="drop(event)"></div>
+
+          <!-- ROW: Vision -->
+          <div class="row-label">
+            <div class="row-label-icon vision">🔭</div>
+            <div class="row-label-text">Vision</div>
+          </div>
+          <div class="cell" id="cell-collaborating-vision"   data-domain="collaborating"  data-layer="vision"  ondragover="dragOver(event)" ondrop="drop(event)"></div>
+          <div class="cell" id="cell-academic-vision"        data-domain="academic"       data-layer="vision"  ondragover="dragOver(event)" ondrop="drop(event)"></div>
+          <div class="cell" id="cell-strategic-vision"       data-domain="strategic"      data-layer="vision"  ondragover="dragOver(event)" ondrop="drop(event)"></div>
+
+          <!-- ROW: Actions -->
+          <div class="row-label">
+            <div class="row-label-icon actions">🎯</div>
+            <div class="row-label-text">Actions</div>
+          </div>
+          <div class="cell" id="cell-collaborating-actions"  data-domain="collaborating"  data-layer="actions" ondragover="dragOver(event)" ondrop="drop(event)"></div>
+          <div class="cell" id="cell-academic-actions"       data-domain="academic"       data-layer="actions" ondragover="dragOver(event)" ondrop="drop(event)"></div>
+          <div class="cell" id="cell-strategic-actions"      data-domain="strategic"      data-layer="actions" ondragover="dragOver(event)" ondrop="drop(event)"></div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP VIEW -->
+    <div id="view-roadmap">
+      <div class="roadmap-header">
+        <div class="roadmap-title">Strategic Roadmap</div>
+        <div class="roadmap-sub">Forward-looking view across all domains — derived from canvas cards</div>
+      </div>
+      <div id="roadmap-content"></div>
+    </div>
+
+    <!-- MEETING VIEW -->
+    <div id="view-meeting">
+      <div class="meeting-header">
+        <div class="meeting-info">
+          <input class="meeting-title-input" id="meeting-title" placeholder="Meeting title…" value="AMME Coordination Meeting" />
+          <div class="meeting-date" id="meeting-date"></div>
+        </div>
+        <button class="btn-export" onclick="exportMeetingSummary()">
+          <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v8M4 6l3 3 3-3M2 11h10"/></svg>
+          Export summary
+        </button>
+      </div>
+      <div class="meeting-cols">
+        <div class="meeting-section">
+          <div class="meeting-section-title">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="7" cy="7" r="6"/><path d="M7 4v4l2 2"/></svg>
+            Agenda — from canvas
+          </div>
+          <div id="meeting-agenda"></div>
+        </div>
+        <div class="meeting-section">
+          <div class="meeting-section-title">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 2h10M2 6h7M2 10h5"/></svg>
+            Notes
+          </div>
+          <textarea class="notes-area" id="meeting-notes" placeholder="Meeting notes…"></textarea>
+        </div>
+        <div class="meeting-section">
+          <div class="meeting-section-title">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 7l4 4 8-8"/></svg>
+            Action items
+          </div>
+          <div id="action-items-list"></div>
+          <button class="btn-sm" style="margin-top:10px; width:100%; justify-content:center" onclick="addActionItem()">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v12M1 7h12"/></svg>
+            Add action item
+          </button>
+        </div>
+        <div class="meeting-section">
+          <div class="meeting-section-title">
+            <svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="1" width="12" height="12" rx="2"/><path d="M5 7l2 2 4-4"/></svg>
+            Blocked / needs attention
+          </div>
+          <div id="blocked-list"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="app-footer">Website built by AMME — Asset Management &amp; Maintenance Engineering</div>
+</div>
+
+<!-- ── CARD MODAL ────────────────────────────────────────────── -->
+<div class="modal-bg" id="card-modal">
+  <div class="modal">
+    <div class="modal-title" id="modal-title">Add card</div>
+    <div class="form-group">
+      <label class="form-label">Title</label>
+      <input class="form-input" id="card-title-input" placeholder="What is this about?" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <textarea class="form-input form-textarea" id="card-body-input" placeholder="More detail…"></textarea>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Domain</label>
+      <select class="form-input form-select" id="card-domain-input">
+        <option value="collaborating">Collaborating in Practice</option>
+        <option value="academic">Academic Support & Workload</option>
+        <option value="strategic">Strategic Pathways & Growth</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Layer</label>
+      <select class="form-input form-select" id="card-layer-input">
+        <option value="blocks">Building Blocks</option>
+        <option value="vision">Vision</option>
+        <option value="actions">Actions</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Owner</label>
+      <input class="form-input" id="card-owner-input" placeholder="Name or email" />
+    </div>
+    <div class="form-group">
+      <label class="form-label">Status</label>
+      <div class="status-row">
+        <button class="status-opt todo"     onclick="setStatus('todo')"    >To do</button>
+        <button class="status-opt progress" onclick="setStatus('progress')">In progress</button>
+        <button class="status-opt done"     onclick="setStatus('done')"    >Done</button>
+        <button class="status-opt blocked"  onclick="setStatus('blocked')" >Blocked</button>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-delete" id="btn-delete-card" style="display:none" onclick="deleteCard()">Delete</button>
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save"   onclick="saveCard()">Save card</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── FIREBASE SDK ──────────────────────────────────────────── -->
+<script type="module">
+import { initializeApp }          from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, OAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+                                  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getFirestore, collection, doc, onSnapshot,
+         addDoc, updateDoc, deleteDoc, serverTimestamp }
+                                  from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+/* ── FIREBASE CONFIG ── replace with your project values ───── */
+const firebaseConfig = {
+  apiKey:            "YOUR_API_KEY",
+  authDomain:        "YOUR_PROJECT.firebaseapp.com",
+  projectId:         "YOUR_PROJECT_ID",
+  storageBucket:     "YOUR_PROJECT.appspot.com",
+  messagingSenderId: "YOUR_SENDER_ID",
+  appId:             "YOUR_APP_ID"
+};
+
+const app  = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db   = getFirestore(app);
+
+// expose to window for non-module functions
+window._db   = db;
+window._auth = auth;
+
+/* ── AUTH ───────────────────────────────────────────────────── */
+const provider = new OAuthProvider('microsoft.com');
+// Restrict to University of Twente tenant — replace TENANT_ID with your Azure AD tenant ID
+provider.setCustomParameters({ tenant: 'utwente.nl' });
+
+document.getElementById('btn-login').addEventListener('click', () => {
+  signInWithPopup(auth, provider).catch(e => showToast('Sign-in failed: ' + e.message, 'coral'));
+});
+
+window.handleSignOut = () => {
+  if (confirm('Sign out?')) signOut(auth);
+};
+
+onAuthStateChanged(auth, user => {
+  if (user) {
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app').style.display = 'flex';
+    const av = document.getElementById('user-avatar');
+    if (user.photoURL) {
+      av.innerHTML = `<img src="${user.photoURL}" alt="${user.displayName}" />`;
+    } else {
+      av.textContent = (user.displayName || user.email || 'U').charAt(0).toUpperCase();
+    }
+    window._currentUser = user;
+    subscribeToCards();
+    buildMeetingView();
+  } else {
+    document.getElementById('login-screen').style.display = 'flex';
+    document.getElementById('app').style.display = 'none';
+  }
+});
+
+/* ── CARD DATA ──────────────────────────────────────────────── */
+window._cards = {};
+let _unsubscribe = null;
+
+function subscribeToCards() {
+  if (_unsubscribe) _unsubscribe();
+  const col = collection(db, 'amme_cards');
+  _unsubscribe = onSnapshot(col, snap => {
+    window._cards = {};
+    snap.forEach(d => { window._cards[d.id] = { id: d.id, ...d.data() }; });
+    renderCanvas();
+    updateSyncBadge(true);
+  }, () => updateSyncBadge(false));
+}
+
+function updateSyncBadge(live) {
+  const b = document.getElementById('sync-badge');
+  b.textContent = live ? '● LIVE' : '⚠ OFFLINE';
+  b.className   = live ? 'nav-badge' : 'nav-badge offline';
+}
+
+/* ── CANVAS RENDER ──────────────────────────────────────────── */
+window.renderCanvas = function() {
+  const domains = ['collaborating','academic','strategic'];
+  const layers  = ['blocks','vision','actions'];
+  domains.forEach(d => layers.forEach(l => {
+    const cell = document.getElementById(`cell-${d}-${l}`);
+    if (!cell) return;
+    cell.innerHTML = '';
+    const cards = Object.values(window._cards).filter(c => c.domain===d && c.layer===l);
+    cards.sort((a,b)=>(a.createdAt?.seconds||0)-(b.createdAt?.seconds||0));
+    cards.forEach(c => cell.appendChild(buildCardEl(c)));
+    // add btn
+    const add = document.createElement('button');
+    add.className = 'add-card-btn';
+    add.innerHTML = `<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M7 1v12M1 7h12"/></svg> Add`;
+    add.onclick = () => openAddCard(d, l);
+    cell.appendChild(add);
+  }));
+  buildMeetingView();
+  buildRoadmap();
+};
+
+function buildCardEl(card) {
+  const el = document.createElement('div');
+  el.className = 'kanban-card';
+  el.draggable = true;
+  el.dataset.id = card.id;
+  const statusClass = { todo:'status-dot-todo', progress:'status-dot-progress', done:'status-dot-done', blocked:'status-dot-blocked' }[card.status] || 'status-dot-todo';
+  const date = card.updatedAt ? new Date(card.updatedAt.seconds*1000).toLocaleDateString('en-GB',{day:'2-digit',month:'short'}) : '';
+  el.innerHTML = `
+    <div class="card-top">
+      <div class="card-status-dot ${statusClass}"></div>
+      <div class="card-title-text">${esc(card.title)}</div>
+    </div>
+    ${card.body ? `<div class="card-body-text">${esc(card.body)}</div>` : ''}
+    <div class="card-footer">
+      ${card.owner ? `<span class="card-owner">${esc(card.owner)}</span>` : ''}
+      <span class="card-date">${date}</span>
+    </div>`;
+  el.onclick = () => openEditCard(card.id);
+  el.addEventListener('dragstart', e => { e.dataTransfer.setData('cardId', card.id); el.classList.add('dragging'); });
+  el.addEventListener('dragend', () => el.classList.remove('dragging'));
+  return el;
+}
+
+/* ── DRAG & DROP ────────────────────────────────────────────── */
+window.dragOver = e => { e.preventDefault(); e.currentTarget.classList.add('drag-over'); };
+document.querySelectorAll('.cell').forEach(c => c.addEventListener('dragleave', () => c.classList.remove('drag-over')));
+window.drop = async e => {
+  e.preventDefault();
+  const cell = e.currentTarget;
+  cell.classList.remove('drag-over');
+  const id = e.dataTransfer.getData('cardId');
+  if (!id) return;
+  const { domain, layer } = cell.dataset;
+  await updateDoc(doc(db, 'amme_cards', id), { domain, layer, updatedAt: serverTimestamp() });
+};
+
+/* ── MODAL / CARD CRUD ──────────────────────────────────────── */
+let _editingId   = null;
+let _statusSel   = 'todo';
+
+window.openAddCard = function(domain, layer) {
+  _editingId = null; _statusSel = 'todo';
+  document.getElementById('modal-title').textContent = 'Add card';
+  document.getElementById('card-title-input').value  = '';
+  document.getElementById('card-body-input').value   = '';
+  document.getElementById('card-owner-input').value  = window._currentUser?.displayName || '';
+  if (domain) document.getElementById('card-domain-input').value = domain;
+  if (layer)  document.getElementById('card-layer-input').value  = layer;
+  document.getElementById('btn-delete-card').style.display = 'none';
+  refreshStatusUI();
+  document.getElementById('card-modal').classList.add('open');
+  setTimeout(() => document.getElementById('card-title-input').focus(), 50);
+};
+
+window.openEditCard = function(id) {
+  const c = window._cards[id];
+  if (!c) return;
+  _editingId = id; _statusSel = c.status || 'todo';
+  document.getElementById('modal-title').textContent        = 'Edit card';
+  document.getElementById('card-title-input').value         = c.title  || '';
+  document.getElementById('card-body-input').value          = c.body   || '';
+  document.getElementById('card-domain-input').value        = c.domain || 'collaborating';
+  document.getElementById('card-layer-input').value         = c.layer  || 'blocks';
+  document.getElementById('card-owner-input').value         = c.owner  || '';
+  document.getElementById('btn-delete-card').style.display  = '';
+  refreshStatusUI();
+  document.getElementById('card-modal').classList.add('open');
+};
+
+window.setStatus = s => { _statusSel = s; refreshStatusUI(); };
+
+function refreshStatusUI() {
+  document.querySelectorAll('.status-opt').forEach(b => {
+    const s = b.classList[1];
+    b.classList.toggle('sel', s === _statusSel);
+  });
+}
+
+window.saveCard = async function() {
+  const title  = document.getElementById('card-title-input').value.trim();
+  const body   = document.getElementById('card-body-input').value.trim();
+  const domain = document.getElementById('card-domain-input').value;
+  const layer  = document.getElementById('card-layer-input').value;
+  const owner  = document.getElementById('card-owner-input').value.trim();
+  if (!title) { showToast('Title is required', 'coral'); return; }
+  const data = { title, body, domain, layer, owner, status: _statusSel, updatedAt: serverTimestamp() };
+  if (_editingId) {
+    await updateDoc(doc(db, 'amme_cards', _editingId), data);
+    showToast('Card updated', 'teal');
+  } else {
+    data.createdAt = serverTimestamp();
+    data.createdBy = window._currentUser?.email || '';
+    await addDoc(collection(db, 'amme_cards'), data);
+    showToast('Card added', 'teal');
+  }
+  closeModal();
+};
+
+window.deleteCard = async function() {
+  if (!_editingId) return;
+  if (!confirm('Delete this card?')) return;
+  await deleteDoc(doc(db, 'amme_cards', _editingId));
+  showToast('Card deleted', 'coral');
+  closeModal();
+};
+
+window.closeModal = () => document.getElementById('card-modal').classList.remove('open');
+document.getElementById('card-modal').addEventListener('click', e => { if (e.target === e.currentTarget) closeModal(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+/* ── ROADMAP ────────────────────────────────────────────────── */
+window.buildRoadmap = function() {
+  const el = document.getElementById('roadmap-content');
+  const domains = [
+    { key:'collaborating', label:'Collaborating in Practice', color:'#4a90d9', cls:'bar-blue' },
+    { key:'academic',      label:'Academic Support & Workload', color:'#2dd4a4', cls:'bar-teal' },
+    { key:'strategic',     label:'Strategic Pathways & Growth', color:'#9b7ff0', cls:'bar-purple' },
+  ];
+  const layerOrder = ['blocks','vision','actions'];
+  const layerLabel = { blocks:'Building Blocks', vision:'Vision', actions:'Actions' };
+  el.innerHTML = domains.map(dom => {
+    const cards = Object.values(window._cards).filter(c => c.domain === dom.key);
+    const rows = layerOrder.map(l => {
+      const lCards = cards.filter(c => c.layer === l);
+      if (!lCards.length) return '';
+      const barsHtml = lCards.map((c,i) => {
+        const left = 5 + (i * 30) % 60;
+        const width = 20 + Math.min(c.title.length * 1.2, 50);
+        return `<div class="timeline-bar ${dom.cls}" style="left:${left}%;width:${Math.min(width,40)}%" title="${esc(c.title)}">${esc(c.title)}</div>`;
+      }).join('');
+      return `<div class="timeline-row">
+        <div class="timeline-label">${layerLabel[l]}</div>
+        <div class="timeline-track">${barsHtml}</div>
+      </div>`;
+    }).join('');
+    if (!rows) return '';
+    return `<div class="roadmap-domain">
+      <div class="domain-label">
+        <div class="domain-dot" style="background:${dom.color}"></div>
+        ${dom.label}
+      </div>
+      ${rows}
+    </div>`;
+  }).join('');
+  if (!el.innerHTML.trim()) el.innerHTML = '<div style="color:var(--text3);font-size:13px;text-align:center;padding:40px">Add cards to the canvas to populate the roadmap.</div>';
+};
+
+/* ── MEETING VIEW ───────────────────────────────────────────── */
+window.buildMeetingView = function() {
+  document.getElementById('meeting-date').textContent =
+    new Date().toLocaleDateString('en-GB',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  // agenda: all in-progress + blocked cards
+  const agenda = Object.values(window._cards).filter(c => c.status === 'progress' || c.status === 'blocked');
+  const agendaEl = document.getElementById('meeting-agenda');
+  agendaEl.innerHTML = agenda.length ? agenda.map(c => `
+    <div class="action-item">
+      <div class="action-check ${c.status === 'blocked' ? 'done' : ''}" style="${c.status==='blocked'?'background:var(--coral);border-color:var(--coral)':''}"></div>
+      <div>
+        <div class="action-text">${esc(c.title)}</div>
+        <div class="action-owner">${esc(c.owner || '')} · ${domainLabel(c.domain)}</div>
+      </div>
+    </div>`).join('')
+  : '<div style="color:var(--text3);font-size:12px;padding:8px 0">No in-progress or blocked items.</div>';
+
+  // blocked list
+  const blocked = Object.values(window._cards).filter(c => c.status === 'blocked');
+  const blockedEl = document.getElementById('blocked-list');
+  blockedEl.innerHTML = blocked.length ? blocked.map(c => `
+    <div class="action-item">
+      <div class="action-check done" style="background:var(--coral);border-color:var(--coral)"></div>
+      <div>
+        <div class="action-text">${esc(c.title)}</div>
+        <div class="action-owner">${esc(c.owner || '')} · ${esc(c.body||'').substring(0,60)}</div>
+      </div>
+    </div>`).join('')
+  : '<div style="color:var(--text3);font-size:12px;padding:8px 0">No blocked items — all clear.</div>';
+};
+
+let _actionItems = [];
+window.addActionItem = function() {
+  const text  = prompt('Action item:');
+  if (!text) return;
+  const owner = prompt('Owner (name):');
+  _actionItems.push({ text, owner: owner||'', done: false });
+  renderActionItems();
+};
+function renderActionItems() {
+  document.getElementById('action-items-list').innerHTML = _actionItems.map((a,i) => `
+    <div class="action-item">
+      <div class="action-check ${a.done?'done':''}" onclick="toggleAction(${i})"></div>
+      <div>
+        <div class="action-text" style="${a.done?'text-decoration:line-through;opacity:0.5':''}">${esc(a.text)}</div>
+        ${a.owner ? `<div class="action-owner">${esc(a.owner)}</div>` : ''}
+      </div>
+    </div>`).join('');
+}
+window.toggleAction = i => { _actionItems[i].done = !_actionItems[i].done; renderActionItems(); };
+
+window.exportMeetingSummary = function() {
+  const title = document.getElementById('meeting-title').value;
+  const date  = document.getElementById('meeting-date').textContent;
+  const notes = document.getElementById('meeting-notes').value;
+  const agenda = Object.values(window._cards).filter(c=>c.status==='progress'||c.status==='blocked');
+  let txt = `${title}\n${date}\n${'─'.repeat(60)}\n\nAGENDA\n`;
+  agenda.forEach(c => txt += `  • [${c.status.toUpperCase()}] ${c.title} (${c.owner||'—'})\n`);
+  txt += `\nACTION ITEMS\n`;
+  _actionItems.forEach(a => txt += `  [${a.done?'x':' '}] ${a.text} — ${a.owner||'—'}\n`);
+  if (notes) txt += `\nNOTES\n${notes}\n`;
+  const blob = new Blob([txt], {type:'text/plain'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `AMME-meeting-${new Date().toISOString().slice(0,10)}.txt`;
+  a.click();
+};
+
+/* ── EXPORT ─────────────────────────────────────────────────── */
+window.exportJSON = function() {
+  const blob = new Blob([JSON.stringify(Object.values(window._cards), null, 2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `amme-canvas-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+};
+
+/* ── VIEW SWITCHING ─────────────────────────────────────────── */
+window.switchView = function(view) {
+  ['canvas','roadmap','meeting'].forEach(v => {
+    document.getElementById(`view-${v}`).style.display   = v===view ? (v==='canvas'?'flex':'block') : 'none';
+    document.getElementById(`tab-${v}`).classList.toggle('active', v===view);
+  });
+  if (view === 'roadmap') buildRoadmap();
+  if (view === 'meeting') buildMeetingView();
+};
+
+/* ── HELPERS ────────────────────────────────────────────────── */
+function esc(s) { return (s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function domainLabel(d) {
+  return { collaborating:'Collaborating', academic:'Academic', strategic:'Strategic' }[d] || d;
+}
+
+window.showToast = function(msg, type='teal') {
+  const colors = { teal: 'var(--teal)', coral: 'var(--coral)', amber: 'var(--amber)' };
+  const t = document.createElement('div');
+  t.className = 'toast';
+  t.innerHTML = `<div class="toast-dot" style="background:${colors[type]||colors.teal}"></div>${msg}`;
+  document.body.appendChild(t);
+  setTimeout(() => t.remove(), 2800);
+};
+</script>
+</body>
+</html>
